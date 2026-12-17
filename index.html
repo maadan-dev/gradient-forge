@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gradient Forge — Neural Decision Boundary Puzzle</title>
+  <meta
+    name="description"
+    content="Gradient Forge is a tactile visual puzzle game where you wire neurons, tune weights and activations, and bend live decision boundaries to classify glowing particle streams."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='2' y='2' width='24' height='24' rx='6' fill='%231b1f25' stroke='%23f3ede2' stroke-opacity='0.2' stroke-width='1.2'/%3E%3Cpath d='M 6 20 C 11 20, 13 8, 22 8' fill='none' stroke='%23f3ede2' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='9.5' cy='10.5' r='3' fill='%23eb823c'/%3E%3Cpolygon points='19,14 22.5,17.5 19,21 15.5,17.5' fill='%232bb8ac'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="2" y="2" width="24" height="24" rx="6" fill="#1b1f25" stroke="rgba(243,237,226,0.16)" stroke-width="1.2" />
+          <path d="M 6 20 C 11 20, 13 8, 22 8" fill="none" stroke="#f3ede2" stroke-width="2" stroke-linecap="round" />
+          <circle cx="9.5" cy="10.5" r="3" fill="#eb823c" />
+          <polygon points="19,14 22.5,17.5 19,21 15.5,17.5" fill="#2bb8ac" />
+        </svg>
+        <div class="brand-copy">
+          <span class="brand-name">Gradient Forge</span>
+        </div>
+      </div>
+
+      <nav class="level-nav" aria-label="Campaign navigation">
+        <button type="button" id="prev-level-btn" class="icon-btn" aria-label="Previous level" title="Previous level">
+          ←
+        </button>
+        <button type="button" id="level-pill-btn" class="level-pill" aria-haspopup="dialog">
+          <span id="level-pill-number" class="level-pill-num">L01</span>
+          <span id="level-pill-name" class="level-pill-name">First Cut</span>
+          <span class="level-pill-caret" aria-hidden="true">▾</span>
+        </button>
+        <button type="button" id="next-level-btn" class="icon-btn" aria-label="Next level" title="Next level">
+          →
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span id="total-stars-badge" class="stars-badge" title="Campaign stars earned">0 / 30 ★</span>
+        <button type="button" id="sandbox-toggle-btn" class="util-btn">Free Forge</button>
+        <button type="button" id="hint-toggle-btn" class="util-btn" aria-pressed="false">Hint</button>
+        <button type="button" id="sound-toggle-btn" class="util-btn" aria-pressed="true">Sound</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left Stage: Decision Field Arena -->
+      <section class="arena-column" aria-label="Decision boundary arena">
+        <div class="level-header">
+          <div class="level-heading-row">
+            <h1 id="level-title" class="level-title">01 · First Cut</h1>
+            <span id="level-subtitle" class="level-subtitle">Single Hyperplane</span>
+          </div>
+          <p id="level-concept" class="level-concept">
+            Weights rotate your decision boundary; one linear cut splits separable clusters.
+          </p>
+        </div>
+
+        <div id="hint-banner" class="hint-banner" hidden>
+          <span class="hint-kicker">Tactical Hint</span>
+          <span id="hint-text"></span>
+        </div>
+
+        <div class="telemetry-strip" aria-label="Live network metrics">
+          <div class="metric-cell">
+            <span class="metric-label">Accuracy</span>
+            <span id="stat-accuracy" class="metric-value">0%</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">BCE Loss</span>
+            <span id="stat-loss" class="metric-value">0.693</span>
+          </div>
+          <div class="metric-cell">
+            <span id="stat-neurons-label" class="metric-label">Hidden / Par</span>
+            <span id="stat-neurons" class="metric-value">0 / 0</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Pulses</span>
+            <span id="stat-pulses" class="metric-value">0</span>
+          </div>
+          <div class="metric-cell metric-stars">
+            <span id="stat-projected-label" class="metric-label">Projected</span>
+            <div id="star-preview" class="star-preview" aria-label="Projected star rating">
+              <span class="star-dot">★</span>
+              <span class="star-dot">★</span>
+              <span class="star-dot">★</span>
+            </div>
+            <span id="stat-crystals" class="metric-value" hidden>0</span>
+          </div>
+        </div>
+
+        <div id="sandbox-bar" class="sandbox-bar" hidden>
+          <div class="sandbox-group">
+            <span class="sandbox-label">Paint</span>
+            <button type="button" class="mini-btn is-active" data-brush="0">● Ember</button>
+            <button type="button" class="mini-btn" data-brush="1">◆ Cobalt</button>
+            <button type="button" class="mini-btn" data-brush="-1">Erase</button>
+          </div>
+          <div class="sandbox-group">
+            <span class="sandbox-label">Presets</span>
+            <button type="button" class="mini-btn" data-preset="xor">XOR</button>
+            <button type="button" class="mini-btn" data-preset="halo">Halo</button>
+            <button type="button" class="mini-btn" data-preset="moons">Moons</button>
+            <button type="button" class="mini-btn" data-preset="spiral">Spiral</button>
+            <button type="button" class="mini-btn" data-preset="clear">Clear</button>
+          </div>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="field-canvas" aria-label="2D Neural Decision Boundary Canvas"></canvas>
+          <div class="canvas-legend" aria-hidden="true">
+            <span class="legend-item"><span class="legend-ember"></span> Ember (0)</span>
+            <span class="legend-item"><span class="legend-cobalt"></span> Cobalt (1)</span>
+            <span class="legend-item"><span class="legend-line"></span> p = 0.50 Cut</span>
+          </div>
+        </div>
+
+        <div class="action-dock">
+          <button type="button" id="forge-wave-btn" class="btn-primary">
+            Launch Forge Wave
+          </button>
+          <button type="button" id="backprop-btn" class="btn-secondary" title="Run 18 Adam backprop steps (B)">
+            ⚡ Backprop Pulse
+          </button>
+          <button type="button" id="auto-train-btn" class="btn-secondary" title="Toggle continuous gradient descent (T)">
+            ▶ Auto-Train
+          </button>
+          <button type="button" id="reset-btn" class="btn-ghost" title="Reset level weights (R)">
+            ↺ Reset
+          </button>
+        </div>
+
+        <div class="goal-footnote">
+          <span id="star-goal-text">3★ Goal: 0 hidden neurons, hand-tuned</span>
+          <span class="shortcuts-hint">Keys: Space = Wave · B = Pulse · T = Train · R = Reset</span>
+        </div>
+      </section>
+
+      <!-- Right Stage: Neural Circuit Workbench -->
+      <aside class="workbench-column" aria-label="Neural circuit workbench">
+        <div class="workbench-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Neural Circuit</h2>
+            <span class="panel-caption">Click any neuron or synapse wire to tune</span>
+          </div>
+
+          <div id="arch-controls" class="arch-controls">
+            <div class="arch-stepper">
+              <span class="arch-label">Layer 1</span>
+              <div class="stepper-box">
+                <button type="button" id="layer1-minus" class="step-btn" aria-label="Remove Layer 1 neuron">−</button>
+                <span id="layer1-count" class="step-val">0</span>
+                <button type="button" id="layer1-plus" class="step-btn" aria-label="Add Layer 1 neuron">+</button>
+              </div>
+            </div>
+
+            <div id="layer2-group" class="arch-stepper" hidden>
+              <span class="arch-label">Layer 2</span>
+              <div class="stepper-box">
+                <button type="button" id="layer2-minus" class="step-btn" aria-label="Remove Layer 2 neuron">−</button>
+                <span id="layer2-count" class="step-val">0</span>
+                <button type="button" id="layer2-plus" class="step-btn" aria-label="Add Layer 2 neuron">+</button>
+              </div>
+            </div>
+
+            <div id="global-act-group" class="arch-acts">
+              <span class="arch-label">All Acts</span>
+              <div class="act-strip">
+                <button type="button" class="act-chip" data-act="tanh">tanh</button>
+                <button type="button" class="act-chip" data-act="relu">ReLU</button>
+                <button type="button" class="act-chip" data-act="sin">sin</button>
+                <button type="button" class="act-chip" data-act="linear">lin</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="circuit-mount" class="circuit-mount"></div>
+
+          <div id="inspector-mount" class="inspector-panel"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Campaign Level Drawer -->
+  <div id="level-drawer" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawer-heading" hidden>
+    <div class="modal-sheet drawer-sheet">
+      <div class="modal-head">
+        <div>
+          <h2 id="drawer-heading" class="modal-title">Campaign Levels</h2>
+          <p class="modal-sub">10 escalating geometric manifolds · earn 3★ by matching Par architecture</p>
+        </div>
+        <button type="button" id="level-drawer-close" class="icon-btn" aria-label="Close level selector">✕</button>
+      </div>
+      <div id="level-grid" class="level-grid"></div>
+    </div>
+  </div>
+
+  <!-- Victory Modal -->
+  <div id="victory-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="victory-headline" hidden>
+    <div class="modal-sheet victory-sheet">
+      <button type="button" id="victory-close-btn" class="icon-btn modal-corner-close" aria-label="Close">✕</button>
+      <div id="victory-stars" class="victory-stars" aria-label="Stars earned"></div>
+      <h2 id="victory-headline" class="victory-headline">Masterfully Forged</h2>
+      <p id="victory-subline" class="victory-subline"></p>
+      <div id="victory-metrics" class="victory-metrics"></div>
+      <div class="victory-actions">
+        <button type="button" id="victory-retry-btn" class="btn-secondary">Replay Level</button>
+        <button type="button" id="victory-next-btn" class="btn-primary">Next Level →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/neural.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/circuit.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
